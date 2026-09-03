@@ -1,63 +1,83 @@
 """
-backend/app/gemini.py — Gemini Inference Engine
+backend/app/gemini.py — Resilient Inference Engine with Fallback
 """
 import os
+import time
 from pathlib import Path
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from google.genai import errors
 
-# Import schemas (supports running standalone or as a package)
 try:
     from app.schemas import GeminiExtractionResult
 except ImportError:
     from schemas import GeminiExtractionResult
 
-env_path = Path(__file__).resolve().parent.parent / ".env"
-load_dotenv(dotenv_path=env_path)
+load_dotenv()
 
 
 def load_prompt_template() -> str:
-    """Locates and reads backend/prompts/clinical_extraction.txt dynamically."""
     current_dir = Path(__file__).resolve().parent
-    # Check both backend/prompts and backend/app/prompts
     candidate_paths = [
         current_dir.parent / "prompts" / "clinical_extraction.txt",
         current_dir / "prompts" / "clinical_extraction.txt",
     ]
-
     for path in candidate_paths:
         if path.exists():
             with open(path, "r", encoding="utf-8") as f:
                 return f.read()
 
-    raise FileNotFoundError(
-        f"Prompt file not found. Checked:\n - {candidate_paths[0]}\n - {candidate_paths[1]}"
-    )
+    raise FileNotFoundError("Prompt file not found in candidate paths.")
+
+
+# Resilient model priority cascade: GA stable model first, fallback second
+CANDIDATE_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+    "gemini-3.5-flash"
+]
 
 
 def analyze_clinical_note(note_text: str) -> GeminiExtractionResult:
     """
-    Calls Gemini 3.6 Flash with structured JSON output enforced by GeminiExtractionResult.
+    Calls Gemini with structured schema output.
+    Automatically retries and falls back across models if Google returns a 503 capacity spike.
     """
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise ValueError("GEMINI_API_KEY is not set in environment or .env file.")
+        raise ValueError("GEMINI_API_KEY is not set.")
 
     template = load_prompt_template()
     prompt = template.format(note_text=note_text)
 
     client = genai.Client(api_key=api_key)
-
-    response = client.models.generate_content(
-        model="gemini-3.5-flash",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=GeminiExtractionResult,
-            temperature=0.1,
-        ),
+    config = types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=GeminiExtractionResult,
+        temperature=0.1,
     )
 
-    return GeminiExtractionResult.model_validate_json(response.text)
-
+    last_err = None
+
+    for model_name in CANDIDATE_MODELS:
+        for attempt in range(2):  # Try each model up to twice
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=config,
+                )
+                return GeminiExtractionResult.model_validate_json(response.text)
+            except errors.ServerError as e:
+                # 503 high-demand spike from Google servers
+                print(f"[AI RETRY] Model {model_name} returned 503. Retrying (attempt {attempt + 1})...")
+                last_err = e
+                time.sleep(1.5)
+            except Exception as e:
+                print(f"[AI ERROR] Model {model_name} failed: {e}")
+                last_err = e
+                break  # Move directly to the fallback model
+
+    # If all models fail, raise the recorded error
+    raise last_err
