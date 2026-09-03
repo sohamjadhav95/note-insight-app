@@ -6,21 +6,28 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine, Base
 from app.routes.api import router as api_router
 
-# Create database tables automatically on Neon Postgres
+# Auto-create tables in Neon Postgres
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Note Insight API", version="1.0.0")
 
-# Permissive CORS so you can connect your frontend from any local port or file
+# Explicit origins for Vercel production, preview deployments, and local dev
+origins = [
+    "https://note-insight-app.vercel.app",
+    "http://localhost:5173",
+    "http://localhost:3000",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=origins,
+    allow_origin_regex=r"https://.*\.vercel\.app",  # Matches preview branch URLs
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Mount all endpoints under /api
+# Mount endpoints
 app.include_router(api_router, prefix="/api")
 
 @app.get("/api/health")
