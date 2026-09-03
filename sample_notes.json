@@ -1,0 +1,22 @@
+[
+  {
+    "pseudonym": "PT-8831",
+    "text": "62yo M with hx of type 2 diabetes mellitus and chronic kidney disease stage 3. A1c today is 8.6%. Switched from metformin to Januvia 100mg daily. BP 152/94 mmHg."
+  },
+  {
+    "pseudonym": "PT-4420",
+    "text": "58yo F presenting with worsening dyspnea and cough. Known severe COPD on Spiriva daily. Lungs with expiratory wheezes bilaterally, O2 sat 91%. Starting Prednisone 40mg and Azithromycin. Note mentions history of heart failure; +1 edema noted."
+  },
+  {
+    "pseudonym": "PT-9102",
+    "text": "71-year-old male with a history of persistent Atrial Fibrillation. Patient reports occasional palpitations but denies chest pain or shortness of breath. Current medications include Metoprolol 50mg BID. Review of chart shows no current active oral anticoagulation therapy prescribed despite CHA2DS2-VASc score of 4. Patient states he stopped taking Eliquis 6 months ago due to cost."
+  },
+  {
+    "pseudonym": "PT-3329",
+    "text": "82yo female resident of SNF presents for follow-up of hypertension and CKD. Blood pressure today is 138/84. Patient has Stage 3b Chronic Kidney Disease with a recent eGFR of 38 mL/min. Patient was recently started on Nitrofurantoin 100mg BID for a UTI by urgent care. This medication is contraindicated given her reduced renal function. Will discontinue Nitrofurantoin and switch to Cephalexin."
+  },
+  {
+    "pseudonym": "PT-5511",
+    "text": "Patient is a 45-year-old male presenting for an annual wellness exam. Reports feeling generally well. History of essential hypertension, well-controlled on Lisinopril 10mg daily. BMI is 32, consistent with Class 1 Obesity. Patient advised on weight management and diet modifications."
+  }
+]
