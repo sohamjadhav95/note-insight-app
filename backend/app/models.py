@@ -1,12 +1,12 @@
 """
-backend/models.py — SQLAlchemy Relational Models
+backend/app/models.py — SQLAlchemy Relational Models
 """
 import uuid
 from datetime import datetime, date
 from sqlalchemy import Column, String, Text, Integer, Date, DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship
-from database import Base
+from app.database import Base
 
 class ClinicalNote(Base):
     __tablename__ = "clinical_notes"

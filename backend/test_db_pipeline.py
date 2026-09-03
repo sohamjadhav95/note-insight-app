@@ -4,10 +4,10 @@ Run directly: python backend/test_db_pipeline.py
 """
 import json
 from datetime import date
-from database import engine, SessionLocal, Base
-from models import ClinicalNote, AIAnalysis, ReviewedAnalysis
-from gemini import analyze_clinical_note
-from string_validator import validate_and_enrich_analysis
+from app.database import engine, SessionLocal, Base
+from app.models import ClinicalNote, AIAnalysis, ReviewedAnalysis
+from app.gemini import analyze_clinical_note
+from app.string_validator import validate_and_enrich_analysis
 
 def main():
     print("=" * 60)
