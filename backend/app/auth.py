@@ -29,24 +29,16 @@ init_firebase()
 
 async def get_current_user(authorization: str = Header(default=None)) -> CurrentUser:
     """
-    Validates Firebase Bearer token.
-    Provides a dev fallback if Authorization header is 'Bearer test-token' or missing in development.
+    Validates Firebase Bearer JWT token directly against Firebase Admin SDK.
+    Extracts the cryptographically verified uid and email.
     """
-    if not authorization:
-        # Development fallback for direct Swagger / terminal testing
-        return CurrentUser(uid="dev_doctor_uid_123", email="marina.rios@primarycare.org")
-
-    if not authorization.startswith("Bearer "):
+    if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authorization header. Format must be 'Bearer <token>'"
+            detail="Missing or malformed Authorization header. Expected 'Bearer <token>'"
         )
 
     token = authorization.split("Bearer ")[1].strip()
-
-    # Allow simple test token in development
-    if token == "test-token":
-        return CurrentUser(uid="dev_doctor_uid_123", email="marina.rios@primarycare.org")
 
     try:
         decoded_token = auth.verify_id_token(token)
@@ -57,5 +49,5 @@ async def get_current_user(authorization: str = Header(default=None)) -> Current
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Token verification failed: {str(e)}"
+            detail=f"Invalid or expired authentication token: {str(e)}"
         )

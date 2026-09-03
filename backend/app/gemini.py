@@ -60,15 +60,4 @@ def analyze_clinical_note(note_text: str) -> GeminiExtractionResult:
     )
 
     return GeminiExtractionResult.model_validate_json(response.text)
-
-
-# Quick terminal test
-if __name__ == "__main__":
-    sample = (
-        "62yo M with hx of type 2 diabetes mellitus and chronic kidney disease stage 3. "
-        "A1c today is 8.6%. Switched from metformin to Januvia 100mg daily. BP 152/94 mmHg."
-    )
-    print("Testing gemini.py extraction...")
-    res = analyze_clinical_note(sample)
-    print(f"Summary: {res.summary}")
-    print(f"Found {len(res.conditions)} conditions.")
+
