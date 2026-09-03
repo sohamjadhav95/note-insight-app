@@ -1,4 +1,4 @@
-# 📖 Note Insight — Developer & Installation Guide
+# 📖 Note Insight: Developer & Installation Guide
 
 This guide covers how to set up the Note Insight workspace locally, run the automated testing suite, and navigate the repository structure.
 

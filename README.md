@@ -1,12 +1,4 @@
-# 🩺 Note Insight — AI-Powered Clinical Documentation & Audit Workspace
-
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
-[![React](https://img.shields.io/badge/React-18.3-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Neon](https://img.shields.io/badge/Database-Neon%20Postgres-00E599?style=flat&logo=postgresql&logoColor=white)](https://neon.tech)
-[![Gemini](https://img.shields.io/badge/AI-Google%20Gemini%202.5-4285F4?style=flat&logo=google&logoColor=white)](https://ai.google.dev)
-[![Render](https://img.shields.io/badge/Backend-Render.com-46E3B7?style=flat&logo=render&logoColor=white)](https://render.com)
-[![Vercel](https://img.shields.io/badge/Frontend-Vercel-000000?style=flat&logo=vercel&logoColor=white)](https://vercel.com)
+# 🩺 Note Insight: AI-Powered Clinical Documentation & Audit Workspace
 
 **Note Insight** is an enterprise-grade clinical documentation improvement (CDI) workspace designed to extract structured clinical conditions, ICD-10 diagnostic codes, and documentation queries from complex, unstructured SOAP narratives.
 

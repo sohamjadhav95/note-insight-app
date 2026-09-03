@@ -14,16 +14,30 @@ class CurrentUser(BaseModel):
 
 def init_firebase():
     if not firebase_admin._apps:
-        # Search for firebase-service-account.json in backend/ or backend/app/
         base_dir = Path(__file__).resolve().parent.parent
-        cred_path = os.getenv("FIREBASE_CREDENTIALS_PATH", "firebase-service-account.json")
-        full_path = Path(cred_path) if Path(cred_path).is_absolute() else base_dir / cred_path
 
-        if full_path.exists():
-            cred = credentials.Certificate(str(full_path))
-            firebase_admin.initialize_app(cred)
-        else:
-            print(f"[AUTH WARNING] Firebase credentials not found at {full_path}. Real token verification will fail.")
+        # 1. Check env variable if provided
+        env_path = os.getenv("FIREBASE_CREDENTIALS_PATH")
+        
+        # Candidate paths to search
+        candidate_paths = [
+            Path(env_path) if env_path else None,
+            Path("/etc/secrets/firebase-service-account.json"),          # Render default
+            base_dir / "firebase-service-account.json",                   # Local backend root
+            base_dir.parent / "firebase-service-account.json",            # Repo root
+        ]
+
+        cred_file = None
+        for p in candidate_paths:
+            if p and p.exists():
+                cred_file = str(p)
+                break
+
+        if not cred_file:
+            raise FileNotFoundError("CRITICAL: Firebase service account JSON not found in local or Render paths.")
+
+        cred = credentials.Certificate(cred_file)
+        firebase_admin.initialize_app(cred)
 
 init_firebase()
 
