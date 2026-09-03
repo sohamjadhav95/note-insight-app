@@ -1,103 +1,107 @@
-# Note Insight 🩺
+# 🩺 Note Insight — AI-Powered Clinical Documentation & Audit Workspace
 
-![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
-![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlebard&logoColor=white)
-![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
-![Render](https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=flat&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![React](https://img.shields.io/badge/React-18.3-61DAFB?style=flat&logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Neon](https://img.shields.io/badge/Database-Neon%20Postgres-00E599?style=flat&logo=postgresql&logoColor=white)](https://neon.tech)
+[![Gemini](https://img.shields.io/badge/AI-Google%20Gemini%202.5-4285F4?style=flat&logo=google&logoColor=white)](https://ai.google.dev)
+[![Render](https://img.shields.io/badge/Backend-Render.com-46E3B7?style=flat&logo=render&logoColor=white)](https://render.com)
+[![Vercel](https://img.shields.io/badge/Frontend-Vercel-000000?style=flat&logo=vercel&logoColor=white)](https://vercel.com)
 
-Note Insight is an AI-powered Clinical Documentation Improvement (CDI) and medical coding assistant. It automatically ingests free-text clinical SOAP notes, extracts standardized diagnoses, maps them to ICD-10 codes, and verifies evidence directly against the original clinical narrative.
+**Note Insight** is an enterprise-grade clinical documentation improvement (CDI) workspace designed to extract structured clinical conditions, ICD-10 diagnostic codes, and documentation queries from complex, unstructured SOAP narratives.
 
-## 🚀 Live Production Environments
+The platform enforces cryptographic multi-tenant isolation, exact substring evidence grounding with character offsets, immutable versioned model persistence, and side-by-side human audit tracking.
 
-- **Live Frontend (Vercel):** [https://note-insight-app.vercel.app](https://note-insight-app.vercel.app)
-- **Live Backend API (Render):** [https://note-insight-app.onrender.com](https://note-insight-app.onrender.com)
-- **Interactive Swagger Docs:** [https://note-insight-app.onrender.com/docs](https://note-insight-app.onrender.com/docs)
+---
+
+## 🌐 Live Deployments
+
+- **Clinical Workspace Web Application:** [https://note-insight-app.vercel.app](https://note-insight-app.vercel.app)
+- **Backend API & Swagger Docs:** [https://note-insight-app.onrender.com/docs](https://note-insight-app.onrender.com/docs)
 - **Health Check Endpoint:** [https://note-insight-app.onrender.com/api/health](https://note-insight-app.onrender.com/api/health)
 
 ---
 
 ## 🏗️ System Architecture
 
-```mermaid
-graph TD
-    UI[React / Vite Frontend]
-    Auth[Firebase Auth]
-    API[FastAPI Backend]
-    DB[(Neon Serverless Postgres)]
-    LLM[Google Gemini APIs]
+```text
+                              [ React 18 + TypeScript (Vite) ]
+                                  (Hosted on Vercel Edge)
+                                             │
+                                             │ HTTPS + Bearer JWT
+                                             ▼
+                                 [ FastAPI REST Backend ]
+                                 (Hosted on Render Cloud)
+                                             │
+        ┌────────────────────────────────────┼────────────────────────────────────┐
+        ▼                                    ▼                                    ▼
+[ Google Gemini 2.5 ]             [ String Grounding Engine ]            [ Neon PostgreSQL DB ]
 
-    UI <--> |JWT Token| Auth
-    UI --> |REST API| API
-    API --> |Verify JWT| Auth
-    API <--> |SQLAlchemy| DB
-    API <--> |google-genai SDK| LLM
+Fallback Cascade                - Exact character offsets              - clinical_notes
+
+Structured JSON schema          - Whitespace/case normalization        - ai_analyses (Immutable)
+
+Prompt: clinical_extraction.txt - Hallucination detection              - reviewed_analyses (Human)
 ```
-
-## 💾 Three-Tier Relational Data Model
-
-The persistence layer uses a strict three-tier architecture in Neon Serverless PostgreSQL to ensure immutable AI history alongside legally compliant clinician sign-offs.
-
-1. `clinical_notes`: Ingests the original, unedited raw SOAP narrative along with `patient_pseudonym`, `visit_date`, and the tenant's cryptographically verified Firebase `user_id`.
-2. `ai_analyses`: Stores immutable, versioned machine extractions (`version_number` increments on re-runs: v1, v2...). This allows clinicians and evaluators to test model consistency across runs without destroying historical baseline records.
-3. `reviewed_analyses`: Stores human-in-the-loop edits, sign-offs, condition rejections/additions, modified ICD-10 codes, and auditor metadata (`reviewed_by`, timestamp). This guarantees that machine predictions are kept entirely separate from legally binding clinician sign-offs.
-
-## 🔍 Deterministic Evidence Grounding Engine
-
-The backend incorporates a highly robust, deterministic grounding validation engine (`backend/app/string_validator.py`) to prevent LLM hallucinations. It explicitly **does not rely on LLM token indices** which frequently drift or hallucinate.
-
-Gemini outputs verbatim `evidence_quote` strings, and the Python validator executes a 3-pass substring match on the original raw note:
-* **Pass 1:** Exact verbatim substring match.
-* **Pass 2:** Case-insensitive fallback match.
-* **Pass 3:** Whitespace and newline drift normalization via regex pattern mapping.
-
-The engine computes exact zero-based character offsets (`quote_start_idx`, `quote_end_idx`) used by React to accurately render `<mark>` highlight tags. If an evidence quote was hallucinated or modified by the model, the engine sets `is_verified: False` and populates `verification_issue`.
-
-## 🤖 Inference Resilience & 503 Spike Handling
-
-The inference engine (`backend/app/gemini.py`) is designed for high availability and graceful degradation.
-
-- **Priority Model Cascade:** `gemini-2.5-flash` → `gemini-2.0-flash` → `gemini-3.5-flash`
-- **Spike Handling:** Features automatic retry handling with exponential backoff for `503 Service Unavailable` or capacity spikes.
-- **Structured Contracts:** Enforces strict structured JSON output directly into Pydantic validation schemas (`GeminiExtractionResult`).
-- **Prompt Asset:** The central prompt behavior is governed by `backend/prompts/clinical_extraction.txt`.
-
-## 🛡️ Multi-Tenant Authentication
-
-The platform guarantees total multi-tenant data isolation:
-- **UI Client:** Firebase Client SDK manages sessions.
-- **Transport:** Axios interceptor attaches the short-lived Firebase `idToken` to every outgoing API request.
-- **Backend API:** FastAPI intercepts the Bearer token and performs cryptographic signature verification using the Firebase Admin SDK (`backend/app/auth.py`), extracting the trusted `uid` for Neon Postgres query scoping.
-
-## 🧪 Automated Testing Suite
-
-The backend contains a dedicated `pytest` suite ensuring contract integrity and grounding accuracy.
-
-To run the tests locally:
-```bash
-cd backend
-python -m pytest -v
-```
-
-**Test Coverage:**
-- `test_validator.py`: Substring indexing, whitespace drift normalization, case recovery, and hallucination rejection.
-- `test_schemas.py`: Pydantic payload constraints and disallowed status literals.
-- `test_api_security.py`: HTTP `401 Unauthorized` block verification for missing or malformed tokens.
 
 ---
 
-## 🛠️ Local Development Setup
+## 🔬 Core Engineering & Clinical Design
 
-### 1. Clone the Repository
+### 1. Three-Tier Relational Persistence
+To prevent LLM hallucination contamination and maintain medical audit standards, the Neon database isolates state into three distinct tiers:
+- **`clinical_notes` (Source of Truth):** Stores raw clinical narratives, patient pseudonyms, visit dates, and the tenant’s cryptographically validated `user_id`.
+- **`ai_analyses` (Immutable Model Drafts):** Stores raw machine extractions. Re-running analysis on an existing note increments the `version_number` (v1, v2, ...), allowing clinical evaluators to assess model consistency over time without overwriting prior outputs.
+- **`reviewed_analyses` (Human Sign-Offs):** Captures clinician corrections, code reassignments, entity rejections, and reviewer signatures (`reviewed_by`, timestamp).
+
+### 2. Deterministic Substring Grounding (`string_validator.py`)
+LLMs often hallucinate start and end character positions across token boundaries. Note Insight solves this by enforcing a two-stage extraction process:
+1. Gemini extracts the verbatim evidence phrase (`evidence_quote`).
+2. A deterministic string verification engine searches the source narrative using a 3-pass fallback algorithm:
+   * **Pass 1:** Exact verbatim character match.
+   * **Pass 2:** Case-insensitive match (recovers casing changes made by LLMs).
+   * **Pass 3:** Whitespace and newline normalization via regular expressions.
+3. Calculates exact `quote_start_idx` and `quote_end_idx`. If a quote was altered or invented by the model, it is flagged as `is_verified: False` with an explicit diagnostic issue.
+
+### 3. Inference Resilience & High-Demand 503 Handling (`gemini.py`)
+To prevent Google Cloud cluster demand spikes from surfacing as application errors, the inference layer incorporates:
+- Priority model cascade: `gemini-2.5-flash` → `gemini-2.0-flash` → `gemini-3.5-flash`.
+- Automatic retry logic with exponential backoff on `503 Service Unavailable`.
+- Decoupled prompt engineering stored in `backend/prompts/clinical_extraction.txt`.
+
+### 4. Interactive Clinician Workspace & Audit Diff
+- **Highlight Viewer:** Uses character offsets to wrap grounded quotes in `<mark>` tags in the raw narrative.
+- **Card-Based Editor:** Clinicians can edit condition names, correct ICD-10 suggestions, update documentation status, or reject false positives with one click.
+- **Side-by-Side Audit Modal:** Compares the original machine-generated draft (v1) against final human sign-offs to evaluate AI extraction performance.
+
+---
+
+## 🧪 Automated Testing
+
+The backend includes a comprehensive `pytest` suite testing string math, validation boundaries, schema constraints, and API security:
+
 ```bash
-git clone https://github.com/sohamjadhav95/note-insight-app.git
-cd note-insight-app
+cd backend
+pytest -v
 ```
 
-### 2. Backend Setup (FastAPI)
+**Test Coverage Highlights:**
+- `test_validator.py`: Substring indexing, case-folding recovery, whitespace normalization, and hallucination rejection.
+- `test_schemas.py`: Pydantic v2 type coercion, condition documentation status literal enforcement.
+- `test_api_security.py`: Token validation guards, rejection of unauthenticated requests (401 Unauthorized), and malformed payload handling (422 Unprocessable Entity).
+
+---
+
+## 💻 Local Setup & Installation
+
+### Prerequisites
+- Python 3.11+
+- Node.js 18+ and npm
+- Neon PostgreSQL database instance
+- Google Gemini API key
+- Firebase project with Authentication enabled
+
+### 1. Backend Setup
 ```bash
 cd backend
 python -m venv venv
@@ -110,40 +114,73 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Create `backend/.env` with your secrets:
-```env
-DATABASE_URL=postgresql://user:pass@ep-rest-of-url.us-east-2.aws.neon.tech/neondb?sslmode=require
-GEMINI_API_KEY=your_gemini_key
+Create `backend/.env`:
+```ini
+DATABASE_URL=postgresql://<user>:<password>@<neon-host>/<dbname>?sslmode=require
+GEMINI_API_KEY=your_gemini_api_key
+FIREBASE_CREDENTIALS_PATH=firebase-service-account.json
 ```
 
-Make sure your Firebase Service Account JSON is stored securely (e.g. at `backend/firebase-service-account.json`).
-
-Start the backend server:
+Start the development server:
 ```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 3. Frontend Setup (React/Vite)
-Open a new terminal window:
+### 2. Frontend Setup
 ```bash
 cd frontend
 npm install
 ```
 
-Create `frontend/.env` with your Firebase Web configuration:
-```env
-VITE_FIREBASE_API_KEY=your_api_key
+Create `frontend/.env`:
+```ini
+VITE_API_BASE_URL=http://localhost:8000/api
+VITE_FIREBASE_API_KEY=your_firebase_key
 VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
 VITE_FIREBASE_PROJECT_ID=your_project_id
-VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
+VITE_FIREBASE_STORAGE_BUCKET=your_project.firebasestorage.app
 VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
 VITE_FIREBASE_APP_ID=your_app_id
-VITE_API_BASE_URL=http://localhost:8000/api
 ```
 
-Start the frontend development server:
+Start the Vite development server:
 ```bash
 npm run dev
 ```
 
-The app will be available at `http://localhost:5173`.
+---
+
+## 📂 Repository Structure
+
+```text
+note-insight-app/
+├── backend/
+│   ├── app/
+│   │   ├── routes/
+│   │   │   └── api.py              # API endpoints (/notes, /reviews, /history, /audit)
+│   │   ├── auth.py                 # Firebase Admin token verification dependency
+│   │   ├── database.py             # SQLAlchemy engine & Neon session manager
+│   │   ├── gemini.py               # Gemini SDK inference with fallback cascade
+│   │   ├── main.py                 # FastAPI application & CORS configuration
+│   │   ├── models.py               # 3-Tier relational ORM models
+│   │   ├── schemas.py              # Single source of truth Pydantic schemas
+│   │   └── string_validator.py     # Substring offset math & hallucination guard
+│   ├── prompts/
+│   │   └── clinical_extraction.txt # Structured extraction prompt template
+│   ├── tests/                      # Automated test suite
+│   ├── requirements.txt
+│   └── .env
+├── frontend/
+│   ├── src/
+│   │   ├── api/                    # Axios client & Firebase configuration
+│   │   ├── components/             # HighlightedViewer, ConditionCard, ReviewWorkspace, etc.
+│   │   ├── contexts/               # Firebase AuthContext provider
+│   │   ├── pages/                  # LoginPage & navigation views
+│   │   ├── types/                  # Strict TypeScript mirror of backend schemas
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   ├── package.json
+│   └── .env
+├── sample_notes.json               # Standardized SOAP note evaluation dataset
+└── README.md
+```
