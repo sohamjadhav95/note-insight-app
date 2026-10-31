@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import type { AnalysisResponse, Condition } from '../types';
 import { HighlightedViewer } from './HighlightedViewer';
 import { ConditionCard } from './ConditionCard';
+import { Avatar, CardHeader, Pill } from './ui';
+import { IconClose, IconPlus, IconSave, IconSpinner, IconWarning } from './icons';
 import apiClient from '../api/client';
 
 interface Props {
@@ -62,52 +64,60 @@ export const ReviewWorkspace: React.FC<Props> = ({ data, onSaved, onCancel }) =>
     };
 
     return (
-        <div className="space-y-4">
-            <div className="flex justify-between items-center bg-white p-4 rounded-lg border border-slate-200">
-                <div>
-                    <h2 className="text-lg font-bold text-slate-900">Clinical Review Workspace</h2>
-                    <p className="text-xs text-slate-500">
-                        Patient: <span className="font-semibold text-slate-800">{data.patient_pseudonym}</span> | Encounter Date: {data.visit_date} | Version: v{data.version_number}
-                    </p>
+        <div className="space-y-3 sm:space-y-4">
+            <div className="card flex flex-wrap justify-between items-center gap-4 px-6 py-5">
+                <div className="flex items-center gap-4">
+                    <Avatar name={data.patient_pseudonym} size={46} />
+                    <div>
+                        <h2 className="text-[17px] font-semibold tracking-tight text-neutral-900">Clinical Review Workspace</h2>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+                            <span>Patient: <span className="font-medium text-neutral-800">{data.patient_pseudonym}</span></span>
+                            <span className="text-neutral-300">•</span>
+                            <span>Encounter Date: {data.visit_date}</span>
+                            <Pill tone="brand">Version v{data.version_number}</Pill>
+                        </div>
+                    </div>
                 </div>
                 <div className="flex gap-2">
-                    <button onClick={onCancel} className="px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded hover:bg-slate-50">
+                    <button onClick={onCancel} className="btn-ghost py-2">
                         Discard
                     </button>
-                    <button
-                        onClick={handleSave}
-                        disabled={isSaving}
-                        className="px-4 py-1.5 text-xs font-semibold bg-green-600 text-white rounded hover:bg-green-700 disabled:opacity-50"
-                    >
-                        {isSaving ? 'Saving...' : '💾 Save Reviewed Analysis'}
+                    <button onClick={handleSave} disabled={isSaving} className="btn-primary py-2">
+                        {isSaving ? <><IconSpinner /> Saving...</> : <><IconSave size={16} /> Save Reviewed Analysis</>}
                     </button>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 items-start">
                 {/* Left: Highlighted Source */}
-                <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-2">
-                    <h3 className="text-sm font-semibold text-slate-800">Source Narrative (Verbatim Evidence Grounded)</h3>
+                <div className="card p-6 space-y-4 lg:sticky lg:top-4">
+                    <CardHeader title="Source Narrative" />
+                    <p className="-mt-2 text-xs text-neutral-500">Verbatim evidence grounded</p>
                     <HighlightedViewer rawText={data.raw_text} conditions={conditions} />
                 </div>
 
                 {/* Right: Editable Workspace */}
-                <div className="space-y-4">
-                    <div className="bg-white border border-slate-200 rounded-lg p-4">
-                        <h3 className="text-sm font-semibold text-slate-800 mb-2">Encounter Summary</h3>
+                <div className="space-y-3 sm:space-y-4">
+                    <div className="card p-6">
+                        <CardHeader title="Encounter Summary" />
                         <textarea
                             value={summary}
                             onChange={(e) => setSummary(e.target.value)}
-                            className="w-full text-xs p-2 border border-slate-200 rounded focus:ring-1 focus:ring-blue-500 focus:outline-none min-h-[70px]"
+                            className="field mt-4 min-h-[130px] leading-relaxed"
                         />
                     </div>
 
-                    <div className="bg-white border border-slate-200 rounded-lg p-4">
-                        <div className="flex justify-between items-center mb-3">
-                            <h3 className="text-sm font-semibold text-slate-800">Extracted Conditions ({conditions.length})</h3>
-                            <button onClick={handleAddCondition} className="text-xs text-blue-600 hover:text-blue-700 font-semibold">
-                                + Add Condition
-                            </button>
+                    <div className="card p-6">
+                        <div className="mb-4">
+                            <CardHeader
+                                title="Extracted Conditions"
+                                count={conditions.length}
+                                action={
+                                    <button onClick={handleAddCondition} className="btn-brand px-3 py-1.5 text-xs">
+                                        <IconPlus size={14} /> Add Condition
+                                    </button>
+                                }
+                            />
                         </div>
                         {conditions.map((cond, idx) => (
                             <ConditionCard
@@ -120,20 +130,25 @@ export const ReviewWorkspace: React.FC<Props> = ({ data, onSaved, onCancel }) =>
                         ))}
                     </div>
 
-                    <div className="bg-white border border-slate-200 rounded-lg p-4">
-                        <div className="flex justify-between items-center mb-3">
-                            <h3 className="text-sm font-semibold text-slate-800">Documentation Gaps ({gaps.length})</h3>
-                            <button
-                                onClick={() => setGaps([...gaps, 'Clarify active treatment or management plan.'])}
-                                className="text-xs text-blue-600 hover:text-blue-700 font-semibold"
-                            >
-                                + Add Gap
-                            </button>
+                    <div className="card p-6">
+                        <div className="mb-4">
+                            <CardHeader
+                                title="Documentation Gaps"
+                                count={gaps.length}
+                                action={
+                                    <button
+                                        onClick={() => setGaps([...gaps, 'Clarify active treatment or management plan.'])}
+                                        className="btn-brand px-3 py-1.5 text-xs"
+                                    >
+                                        <IconPlus size={14} /> Add Gap
+                                    </button>
+                                }
+                            />
                         </div>
                         <div className="space-y-2">
                             {gaps.map((gap, idx) => (
-                                <div key={idx} className="flex gap-2 items-center text-xs">
-                                    <span className="text-amber-500">⚠️</span>
+                                <div key={idx} className="flex gap-2 items-center rounded-xl bg-peach-50/70 p-2 pl-3">
+                                    <IconWarning size={16} className="shrink-0 text-peach-600" />
                                     <input
                                         type="text"
                                         value={gap}
@@ -142,13 +157,14 @@ export const ReviewWorkspace: React.FC<Props> = ({ data, onSaved, onCancel }) =>
                                             updated[idx] = e.target.value;
                                             setGaps(updated);
                                         }}
-                                        className="w-full border border-slate-200 rounded px-2 py-1"
+                                        className="min-w-0 flex-1 rounded-lg bg-transparent px-2 py-1.5 text-sm text-neutral-800 outline-none transition focus:bg-white focus:ring-4 focus:ring-peach-100"
                                     />
                                     <button
                                         onClick={() => setGaps(gaps.filter((_, i) => i !== idx))}
-                                        className="text-slate-400 hover:text-red-500 px-1"
+                                        title="Remove gap"
+                                        className="rounded-lg p-1.5 text-neutral-400 transition hover:bg-white hover:text-rose-500"
                                     >
-                                        ✕
+                                        <IconClose size={14} />
                                     </button>
                                 </div>
                             ))}

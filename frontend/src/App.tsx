@@ -6,7 +6,8 @@ import { SubmitForm } from './components/SubmitForm';
 import { HistoryTable } from './components/HistoryTable';
 import { ReviewWorkspace } from './components/ReviewWorkspace';
 import { CompareModal } from './components/CompareModal';
-import type { AnalysisResponse, AuditCompareData } from './types';
+import type { AnalysisResponse, AuditCompareData, HistoryItem } from './types';
+import { IconSpinner } from './components/icons';
 import apiClient from './api/client';
 
 const MainApp: React.FC = () => {
@@ -16,22 +17,26 @@ const MainApp: React.FC = () => {
   const [activeAnalysis, setActiveAnalysis] = useState<AnalysisResponse | null>(null);
   
   const [historyCount, setHistoryCount] = useState(0);
+  const [historyItems, setHistoryItems] = useState<HistoryItem[]>([]);
   const [historyRefresh, setHistoryRefresh] = useState(0);
   
   const [auditData, setAuditData] = useState<AuditCompareData | null>(null);
 
   useEffect(() => {
     if (user) {
-      apiClient.get<any[]>('/notes/history')
-        .then(res => setHistoryCount(res.data.length))
+      apiClient.get<HistoryItem[]>('/notes/history')
+        .then(res => {
+          setHistoryCount(res.data.length);
+          setHistoryItems(res.data);
+        })
         .catch(err => console.error('Failed to fetch initial history count', err));
     }
   }, [user, historyRefresh]);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center font-mono text-sm text-slate-500">
-        Loading clinician credentials...
+      <div className="min-h-screen bg-canvas flex items-center justify-center gap-3 text-sm text-neutral-500">
+        <IconSpinner size={18} /> Loading clinician credentials...
       </div>
     );
   }
@@ -61,7 +66,8 @@ const MainApp: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 pb-16">
+    <div className="min-h-screen bg-canvas font-sans text-neutral-900 pb-10">
+      <div className="max-w-[1440px] mx-auto">
       <Header 
         currentTab={activeAnalysis ? 'submit' : currentTab} 
         onTabChange={(tab) => {
@@ -69,11 +75,13 @@ const MainApp: React.FC = () => {
           if (tab === 'history') setActiveAnalysis(null);
         }} 
         historyCount={historyCount}
+        historyItems={historyItems}
+        reviewing={!!activeAnalysis}
         userEmail={user.email}
         onLogout={logout}
       />
 
-      <main className="max-w-6xl mx-auto px-6 pt-8">
+      <main className="px-3 sm:px-4 pt-3 sm:pt-4">
         {activeAnalysis ? (
           <div>
             <ReviewWorkspace 
@@ -92,11 +100,13 @@ const MainApp: React.FC = () => {
               onOpenAudit={openAuditModal} 
               onAnalyzeNew={() => setCurrentTab('submit')}
               setGlobalCount={setHistoryCount}
+              onItemsLoaded={setHistoryItems}
               refreshTrigger={historyRefresh}
             />
           </div>
         )}
       </main>
+      </div>
 
       {auditData && (
         <CompareModal 

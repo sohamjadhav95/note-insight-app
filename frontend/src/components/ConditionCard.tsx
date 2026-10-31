@@ -1,5 +1,6 @@
 import React from 'react';
 import type { Condition, DocumentationStatus } from '../types';
+import { IconCheckCircle, IconClose, IconWarning } from './icons';
 
 interface Props {
     condition: Condition;
@@ -10,39 +11,39 @@ interface Props {
 
 export const ConditionCard: React.FC<Props> = ({ condition, index, onUpdate, onRemove }) => {
     return (
-        <div className="border border-slate-200 rounded-lg p-4 mb-3 bg-white shadow-sm hover:border-slate-300 transition-all">
-            <div className="flex justify-between items-center mb-3">
+        <div className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-4 mb-3 transition-colors hover:border-neutral-300">
+            <div className="flex justify-between items-center gap-3 mb-4">
                 <input
                     type="text"
                     value={condition.condition_name}
                     onChange={(e) => onUpdate(index, 'condition_name', e.target.value)}
-                    className="font-semibold text-slate-800 border-b border-transparent hover:border-slate-300 focus:border-blue-500 focus:outline-none w-2/3 py-0.5"
+                    className="min-w-0 flex-1 rounded-lg bg-transparent px-2 py-1 -mx-2 text-[15px] font-semibold text-neutral-900 outline-none transition hover:bg-white focus:bg-white focus:ring-4 focus:ring-brand-100"
                 />
                 <button
                     onClick={() => onRemove(index)}
-                    className="text-xs text-red-600 hover:bg-red-50 border border-red-200 rounded px-2 py-1 font-medium transition-colors"
+                    className="btn-danger px-2.5 py-1 text-xs"
                 >
-                    Reject
+                    <IconClose size={12} /> Reject
                 </button>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 mb-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
                 <div>
-                    <label className="block text-slate-500 font-semibold mb-1">ICD-10</label>
+                    <label className="field-label">ICD-10</label>
                     <input
                         type="text"
                         value={condition.icd10_code}
                         onChange={(e) => onUpdate(index, 'icd10_code', e.target.value)}
-                        className="w-full border border-slate-200 rounded px-2 py-1 focus:ring-1 focus:ring-blue-500 focus:outline-none"
+                        className="field py-1.5"
                     />
                 </div>
 
                 <div>
-                    <label className="block text-slate-500 font-semibold mb-1">DOCUMENTATION</label>
+                    <label className="field-label">Documentation</label>
                     <select
                         value={condition.documentation_status}
                         onChange={(e) => onUpdate(index, 'documentation_status', e.target.value as DocumentationStatus)}
-                        className="w-full border border-slate-200 rounded px-2 py-1 focus:ring-1 focus:ring-blue-500 focus:outline-none bg-white"
+                        className="field py-1.5"
                     >
                         <option value="well_documented">Well Documented</option>
                         <option value="ambiguous">Ambiguous</option>
@@ -51,25 +52,25 @@ export const ConditionCard: React.FC<Props> = ({ condition, index, onUpdate, onR
                 </div>
 
                 <div>
-                    <label className="block text-slate-500 font-semibold mb-1">GROUNDING</label>
-                    <div className="pt-0.5">
+                    <label className="field-label">Grounding</label>
+                    <div className="pt-1">
                         {condition.is_verified ? (
-                            <span className="inline-flex items-center text-[11px] font-semibold bg-green-50 text-green-700 border border-green-200 rounded-full px-2 py-0.5">
-                                ✓ Verified Quote
+                            <span className="inline-flex items-center gap-1 rounded-full bg-mint-50 px-2.5 py-1 text-xs font-medium text-mint-700">
+                                <IconCheckCircle size={14} /> Verified Quote
                             </span>
                         ) : (
                             <span
                                 title={condition.verification_issue || 'Quote mismatch'}
-                                className="inline-flex items-center text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 rounded-full px-2 py-0.5 cursor-help"
+                                className="inline-flex items-center gap-1 rounded-full bg-peach-50 px-2.5 py-1 text-xs font-medium text-peach-700 cursor-help"
                             >
-                                ⚠️ Unverified
+                                <IconWarning size={14} /> Unverified
                             </span>
                         )}
                     </div>
                 </div>
             </div>
 
-            <div className="bg-slate-50 border-l-2 border-slate-300 p-2.5 rounded text-xs text-slate-700 italic">
+            <div className="rounded-xl border-l-[3px] border-brand-300 bg-white px-3.5 py-2.5 text-xs italic leading-relaxed text-neutral-600">
                 "{condition.evidence_quote}"
             </div>
         </div>

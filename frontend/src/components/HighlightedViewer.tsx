@@ -7,7 +7,7 @@ interface Props {
 }
 
 export const HighlightedViewer: React.FC<Props> = ({ rawText, conditions }) => {
-    if (!rawText) return <p className="text-gray-400 italic">No clinical narrative available.</p>;
+    if (!rawText) return <p className="text-sm italic text-neutral-400">No clinical narrative available.</p>;
 
     // Filter and sort verified spans
     const spans = conditions
@@ -37,7 +37,7 @@ export const HighlightedViewer: React.FC<Props> = ({ rawText, conditions }) => {
                 <mark
                     key={`hl-${i}`}
                     title={`Evidence for: ${span.condition_name} [${span.icd10_code}]`}
-                    className="bg-yellow-200 text-yellow-900 border-b-2 border-yellow-500 px-1 py-0.5 rounded cursor-help font-medium hover:bg-yellow-300 transition-colors"
+                    className="rounded-md bg-brand-100 px-1 py-0.5 font-medium text-brand-700 shadow-[inset_0_-2px_0_0_theme(colors.brand.400)] cursor-help transition-colors hover:bg-brand-200"
                 >
                     {rawText.substring(start, end)}
                 </mark>
@@ -51,7 +51,7 @@ export const HighlightedViewer: React.FC<Props> = ({ rawText, conditions }) => {
     }
 
     return (
-        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 font-mono text-sm leading-relaxed whitespace-pre-wrap max-h-[580px] overflow-y-auto">
+        <div className="rounded-2xl bg-neutral-50 p-5 text-[13.5px] leading-7 text-neutral-700 whitespace-pre-wrap max-h-[620px] overflow-y-auto">
             {segments}
         </div>
     );

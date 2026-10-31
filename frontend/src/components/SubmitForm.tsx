@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import apiClient from '../api/client';
 import type { AnalysisResponse } from '../types';
+import { IconShield, IconSparkle, IconSpinner } from './icons';
+import { CardHeader } from './ui';
 
 interface Props {
   onAnalyzeSuccess: (data: AnalysisResponse) => void;
@@ -37,62 +39,64 @@ export const SubmitForm: React.FC<Props> = ({ onAnalyzeSuccess }) => {
   };
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm max-w-4xl mx-auto">
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-lg font-bold text-slate-800">1. Paste Clinical Note Narrative</h2>
-      </div>
+    <div className="card p-6 sm:p-8 max-w-4xl mx-auto">
+      <CardHeader title="Paste Clinical Note Narrative" />
 
-      <form onSubmit={handleAnalyze} className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
+      <form onSubmit={handleAnalyze} className="mt-6 space-y-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Patient Pseudonym</label>
-            <input 
-              type="text" 
-              value={pseudonym} 
-              onChange={(e) => setPseudonym(e.target.value)} 
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all" 
-              required 
+            <label className="field-label">Patient Pseudonym</label>
+            <input
+              type="text"
+              value={pseudonym}
+              onChange={(e) => setPseudonym(e.target.value)}
+              className="field"
+              required
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Visit Date</label>
-            <input 
-              type="date" 
-              value={visitDate} 
-              onChange={(e) => setVisitDate(e.target.value)} 
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all" 
-              required 
+            <label className="field-label">Visit Date</label>
+            <input
+              type="date"
+              value={visitDate}
+              onChange={(e) => setVisitDate(e.target.value)}
+              className="field"
+              required
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-600 uppercase mb-1">Clinical SOAP Note</label>
-          <textarea 
-            value={rawText} 
-            onChange={(e) => setRawText(e.target.value)} 
-            placeholder="Paste free-text clinical note here..." 
-            className="w-full px-3 py-3 border border-slate-300 rounded-lg text-sm min-h-[200px] focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all resize-y"
-            required 
+          <label className="field-label">Clinical SOAP Note</label>
+          <textarea
+            value={rawText}
+            onChange={(e) => setRawText(e.target.value)}
+            placeholder="Paste free-text clinical note here..."
+            className="field min-h-[240px] py-3 leading-relaxed resize-y"
+            required
           />
         </div>
 
-        {error && <div className="p-3 bg-red-50 text-red-600 border border-red-200 rounded-lg text-sm">{error}</div>}
+        {error && (
+          <div className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600">{error}</div>
+        )}
 
-        <div className="flex justify-between items-center pt-2">
-          <span className="text-xs text-slate-500 font-medium">Connected live to FastAPI + Neon Postgres</span>
-          <button 
-            type="submit" 
-            disabled={isSubmitting}
-            className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-sm transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center gap-2"
-          >
+        <div className="flex flex-wrap justify-between items-center gap-3 pt-1">
+          <span className="inline-flex items-center gap-1.5 text-xs text-neutral-500">
+            <IconShield size={15} className="text-mint-600" />
+            Connected live to FastAPI + Neon Postgres
+          </span>
+          <button type="submit" disabled={isSubmitting} className="btn-primary px-6">
             {isSubmitting ? (
               <>
-                <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                <IconSpinner />
                 Analyzing with Gemini...
               </>
             ) : (
-              'Run AI Clinical Analysis'
+              <>
+                <IconSparkle size={16} />
+                Run AI Clinical Analysis
+              </>
             )}
           </button>
         </div>

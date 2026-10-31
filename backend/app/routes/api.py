@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import ClinicalNote, AIAnalysis, ReviewedAnalysis
-from app.gemini import analyze_clinical_note
+from app.gemini import analyze_clinical_note_with_model
 from app.string_validator import validate_and_enrich_analysis
 from app.auth import get_current_user, CurrentUser
 from app.schemas import (
@@ -40,7 +40,7 @@ def submit_and_analyze(
     db.flush()  # Generates new_note.id
 
     # 2. Extract with Gemini & enrich with string_validator
-    raw_ai = analyze_clinical_note(payload.raw_text)
+    raw_ai, used_model = analyze_clinical_note_with_model(payload.raw_text)
     enriched = validate_and_enrich_analysis(raw_ai, payload.raw_text)
 
     # 3. Handle versioning for duplicate/consistency runs on same note
@@ -52,7 +52,7 @@ def submit_and_analyze(
     ai_record = AIAnalysis(
         note_id=new_note.id,
         version_number=version,
-        model_name="gemini-2.5-flash",
+        model_name=used_model,
         summary=enriched.summary,
         conditions=conditions_json,
         documentation_gaps=enriched.documentation_gaps

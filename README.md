@@ -57,7 +57,7 @@ LLMs often hallucinate start and end character positions across token boundaries
 
 ### 3. Inference Resilience & High-Demand 503 Handling (`gemini.py`)
 To prevent Google Cloud cluster demand spikes from surfacing as application errors, the inference layer incorporates:
-- Priority model cascade: `gemini-2.5-flash` → `gemini-2.0-flash` → `gemini-3.5-flash`.
+- Priority model cascade: `gemini-3.6-flash` -> `gemini-3.5-flash-lite` -> `gemini-flash-lite-latest` -> `gemini-3.5-flash` -> `gemini-3-flash-preview` -> `gemini-3.1-flash-lite` -> `gemini-3.7-flash` -> `gemini-3.8-flash` -> `gemini-flash-latest` (9 free-tier Flash-class models with fail-fast cascade).
 - Automatic retry logic with exponential backoff on `503 Service Unavailable`.
 - Decoupled prompt engineering stored in `backend/prompts/clinical_extraction.txt`.
 
